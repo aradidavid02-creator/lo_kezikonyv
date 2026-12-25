@@ -191,9 +191,10 @@ $('szurmind').onclick = () => { csakCukor = false; receptek(); }; $('szuralacson
 
 /* 3. Edzésterv: konkrét feladatok, a megadott adatok szerint szűrve */
 const NAPNEV = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'], TERH = ['', 'könnyű', 'közepes', 'nehéz'];
+const TECHN = ['a korának megfelelő', 'kicsit fejlettebb a koránál', 'jóval fejlettebb a koránál', 'kiemelkedően fejlett'];
 let valtozat = 0, beoszt = {};
 const kapcs = i => new Set([...document.querySelectorAll('#' + i + ' [aria-pressed=true]')].map(b => b.dataset.e));
-const adatok = () => ({ kor: parseFloat($('kor').value.replace(',', '.')), a: $('allapot').value, fit: +$('edzettseg').value, c: $('celod').value, gy: $('lovas').value === 'gyak', e: kapcs('eszkoz'), nap: [...kapcs('napok')].map(Number).sort() });
+const adatok = () => ({ kor: parseFloat($('kor').value.replace(',', '.')), a: $('allapot').value, fit: +$('edzettseg').value, te: +$('technika').value, c: $('celod').value, gy: $('lovas').value === 'gyak', e: kapcs('eszkoz'), nap: [...kapcs('napok')].map(Number).sort() });
 // Megengedett ugrásmagasság: a legszigorúbb korlát számít
 function ugrasHatar(d) {
   const k = [
@@ -205,7 +206,7 @@ function ugrasHatar(d) {
   return k.reduce((a, b) => b[0] < a[0] ? b : a);
 }
 const szint = d => Math.max(0, d.fit - (d.kor < 5 || d.kor >= 16 ? 1 : 0));
-const jo = (g, d, max) => d.kor >= g.kor[0] && d.kor <= g.kor[1] && d.fit >= g.fit && g.kell.every(x => d.e.has(x)) && (!g.gy || d.gy) && (!g.ug || max >= g.ug) && !(d.a === 'tulsuly' && g.t === 3) && !(d.a === 'ideges' && g.t === 3);
+const jo = (g, d, max) => d.kor >= g.kor[0] && d.kor <= g.kor[1] && d.fit >= g.fit && d.te >= (g.tech || 0) && g.kell.every(x => d.e.has(x)) && (!g.gy || d.gy) && (!g.ug || max >= g.ug) && !(d.a === 'tulsuly' && g.t === 3) && !(d.a === 'ideges' && g.t === 3);
 const kitolt = (s, d, max) => s.replace(/\{m\}/g, max).replace(/\{([^{}]*\|[^{}]*)\}/g, (_, x) => x.split('|')[szint(d)]);
 const percek = (g, d) => Math.round(Math.min(d.kor < 2 ? 10 : d.kor < 4 ? 15 : d.kor >= 20 ? 25 : 60, g.id === 'terlep' ? [25, 40, 60][szint(d)] : g.id === 'kezseta' ? [15, 20, 30][szint(d)] : g.p));
 const gyak = id => GYAKORLATOK.find(g => g.id === id);
@@ -217,13 +218,14 @@ function jeloltek(nap, d, jok) {
 function general(d, jok) {
   beoszt = {};
   d.nap.forEach((nap, i) => {
-    const pont = ({ g, h: volt }) => (volt ? -20 : 0) + (g.cel.includes(d.c) ? (i % 3 === 2 ? 1 : 5) : (i % 3 === 2 ? 4 : 0)) + (d.c === 'ugras' && g.ug && i === 1 ? 6 : 0) + (d.a === 'ideges' && g.cel.includes('bizalom') ? 3 : 0) - (d.a !== 'ideges' && d.c !== 'bizalom' && d.kor >= 4 && d.e.has('lovagol') && !g.kell.includes('lovagol') ? 3 : 0) + (GYAKORLATOK.indexOf(g) * 7 + valtozat * 11 + i * 5) % 17 / 4;
+    const pont = ({ g, h: volt }) => (volt ? -20 : 0) + (g.cel.includes(d.c) ? (i % 3 === 2 ? 1 : 5) : (i % 3 === 2 ? 4 : 0)) + (d.c === 'ugras' && g.ug && i === 1 ? 6 : 0) + (d.te && (g.tech || 0) && i % 3 !== 1 ? 5 + g.tech : 0) + (d.a === 'ideges' && g.cel.includes('bizalom') ? 3 : 0) - (d.a !== 'ideges' && d.c !== 'bizalom' && d.kor >= 4 && d.e.has('lovagol') && !g.kell.includes('lovagol') ? 3 : 0) + (GYAKORLATOK.indexOf(g) * 7 + valtozat * 11 + i * 5) % 17 / 4;
     beoszt[nap] = jeloltek(nap, d, jok).sort((a, b) => pont(b) - pont(a))[0].g.id;
   });
 }
 function terv(uj = true) {
   const d = adatok(), cel = $('terv');
-  tar.set('edzes2', { kor: $('kor').value, a: d.a, fit: d.fit, c: d.c, l: $('lovas').value, e: [...d.e], nap: d.nap });
+  $('technikaki').textContent = TECHN[d.te][0].toUpperCase() + TECHN[d.te].slice(1); $('technika').setAttribute('aria-valuetext', TECHN[d.te]);
+  tar.set('edzes2', { kor: $('kor').value, a: d.a, fit: d.fit, te: d.te, c: d.c, l: $('lovas').value, e: [...d.e], nap: d.nap });
   const uzen = (c, s) => cel.replaceChildren(h('div', { class: 'veszely', style: 'margin-top:26px' }, h('b', {}, c), h('span', {}, s)));
   if (!(d.kor >= 0 && d.kor <= 45)) return uzen('Add meg a ló korát', 'Írj be egy számot években, például 7 vagy 0,5.');
   if (d.a === 'serult') return uzen('Most ne eddzetek', 'Sánta, beteg vagy lábadozó lóval csak az állatorvos által megadott tempóban haladj. Kérj tőle írásos tervet: hány perc lépés kézen, mikor jöhet az ügetés, és mikor kell visszamenni kontrollra.');
@@ -233,6 +235,8 @@ function terv(uj = true) {
   if (uj) general(d, jok);
   const be = d.kor >= 16 ? 15 : d.kor < 2 ? 3 : d.kor < 4 ? 5 : 10, le = d.kor < 4 ? 3 : 10;
   const szabaly = [
+    d.te > 0 && d.kor < 1 && 'Technika: egyéves kor alatt nincs külön technikás feladat, most a játék és a pihenés a fontos.',
+    d.te > 0 && d.kor >= 1 && 'Technika: ' + TECHN[d.te] + ', ezért ügyesebb, pontosabb feladatokat kap. Ezek kis terhelésűek. A perceket, az ugrásmagasságot és a terhelést továbbra is a valódi kora és izomzata szabja meg.',
     max ? 'Ugrás: legfeljebb ' + max + ' cm' + (ok ? ', mert ' + ok : '') + '. Hetente egyszer.' : 'Ugrás: most nincs a tervben, mert ' + ok + '.',
     d.kor < 4 ? 'Lovaglás és futószár: 4 éves korig nincs a tervben, minden feladat kézen megy, ' + (d.kor < 2 ? 10 : 15) + ' percnél nem tovább.' : !d.e.has('lovagol') ? 'Minden feladat földről megy, mert a lovat most nem lovagolod.' : d.fit === 0 ? 'Az első hetekben főleg lépés van. Négy hét után állítsd át az edzettséget, és nehezebb feladatok jönnek.' : 'Vágta: ' + (d.kor < 5 || d.kor >= 20 ? 'a kora miatt nincs a tervben.' : d.a !== 'jol' ? 'az állapota miatt nincs a tervben.' : 'szerepelhet.'),
     'Két nehéz nap sosem követi egymást' + (sok ? ', és kell pihenő is, ezért legfeljebb ' + maxNap + ' nap edzés van.' : '.'),
@@ -244,14 +248,14 @@ function terv(uj = true) {
   const kartya = i => {
     const id = beoszt[i], g = id && gyak(id);
     if (!g) return h('article', { class: 'nap pih', id: 'nap-' + i }, h('h4', {}, NAPNEV[i]), h('p', {}, 'Pihenő: karám vagy legelő, szabad mozgás.'));
-    const p = percek(g, d), mas = jeloltek(i, d, jok).filter(x => !x.h && x.g.id !== id).map(x => x.g).sort((a, b) => b.cel.includes(d.c) - a.cel.includes(d.c) || (GYAKORLATOK.indexOf(a) * 5 + i * 3 + valtozat * 7) % 11 - (GYAKORLATOK.indexOf(b) * 5 + i * 3 + valtozat * 7) % 11);
+    const p = percek(g, d), mas = jeloltek(i, d, jok).filter(x => !x.h && x.g.id !== id).map(x => x.g).sort((a, b) => (b.cel.includes(d.c) + (b.tech ? .5 : 0)) - (a.cel.includes(d.c) + (a.tech ? .5 : 0)) || (GYAKORLATOK.indexOf(a) * 5 + i * 3 + valtozat * 7) % 11 - (GYAKORLATOK.indexOf(b) * 5 + i * 3 + valtozat * 7) % 11);
     return h('article', { class: 'nap', id: 'nap-' + i }, h('h4', {}, NAPNEV[i]), h('div', {},
-      h('h3', {}, g.n), h('p', { class: 'adat' }, h('span', {}, 'Feladat: ' + p + ' perc'), h('span', {}, 'Összesen: ' + (be + p + le) + ' perc'), h('span', { class: 'terh t' + g.t }, TERH[g.t])),
-      h('ol', {}, h('li', {}, be + ' perc bemelegítés lépésben.'), g.l.map(s => h('li', {}, kitolt(s, d, max))), h('li', {}, le + ' perc levezetés lépésben.')),
+      h('h3', {}, g.n), h('p', { class: 'adat' }, h('span', {}, 'Feladat: ' + p + ' perc'), h('span', {}, 'Összesen: ' + (be + p + le) + ' perc'), h('span', { class: 'terh t' + g.t }, TERH[g.t]), g.tech ? h('span', { class: 'terh techn' }, 'technikás') : null),
+      h('ol', {}, h('li', {}, be + ' perc bemelegítés lépésben.'), g.l.map(s => h('li', {}, kitolt(s, d, max))), d.te && g.neh ? h('li', {}, h('b', {}, 'Nehezítés: '), g.neh) : null, h('li', {}, le + ' perc levezetés lépésben.')),
       g.f && h('p', {}, h('b', {}, g.f)),
-      mas.length ? h('div', {}, h('p', { class: 'kis' }, 'Inkább mást? Cseréld erre:'), h('div', { class: 'chip', style: 'margin-bottom:0' }, mas.slice(0, 4).map(m => h('button', { type: 'button', onclick: () => { beoszt[i] = m.id; terv(false); $('nap-' + i).scrollIntoView({ block: 'nearest' }); } }, m.n + ' (' + TERH[m.t] + ')')))) : null));
+      mas.length ? h('div', {}, h('p', { class: 'kis' }, 'Inkább mást? Cseréld erre:'), h('div', { class: 'chip', style: 'margin-bottom:0' }, mas.slice(0, 4).map(m => h('button', { type: 'button', onclick: () => { beoszt[i] = m.id; terv(false); $('nap-' + i).scrollIntoView({ block: 'nearest' }); } }, m.n + ' (' + (m.tech ? 'technikás' : TERH[m.t]) + ')')))) : null));
   };
-  const szoveg = () => ['Heti lóedzés', ...NAPNEV.map((n, i) => { const g = beoszt[i] && gyak(beoszt[i]); return g ? n + ': ' + g.n + ' (' + percek(g, d) + ' perc)\n' + g.l.map(s => '  - ' + kitolt(s, d, max)).join('\n') : n + ': pihenő'; })].join('\n');
+  const szoveg = () => ['Heti lóedzés', ...NAPNEV.map((n, i) => { const g = beoszt[i] && gyak(beoszt[i]); return g ? n + ': ' + g.n + ' (' + percek(g, d) + ' perc)\n' + g.l.map(s => '  - ' + kitolt(s, d, max)).join('\n') + (d.te && g.neh ? '\n  - Nehezítés: ' + g.neh : '') : n + ': pihenő'; })].join('\n');
   cel.replaceChildren(
     h('div', { class: 'szabaly' }, h('h3', {}, 'Ezt vettem figyelembe'), h('ul', {}, szabaly.map(s => h('li', {}, s)))),
     h('h3', { style: 'margin:30px 0 10px;font-size:28px' }, 'Heti beosztás'),
@@ -262,7 +266,7 @@ function terv(uj = true) {
     h('div', { class: 'sor', style: 'margin-top:18px' }, h('button', { type: 'button', onclick: async ev => { const b = ev.currentTarget; try { await navigator.clipboard.writeText(szoveg()); b.textContent = 'Kimásolva'; } catch { b.textContent = 'Nem sikerült másolni'; } } }, 'A hét másolása'), h('a', { class: 'gomb', href: '#foldrol' }, 'Földi munka felolvasva')),
     h('div', { class: 'kis', style: 'margin-top:16px' }, h('p', {}, 'A korhatárok és magasságok óvatos irányértékek. A ló saját fejlettségéről az állatorvos és az oktató dönt.'), h('p', {}, 'Források: ', EDZES_FORRASOK.flatMap(([n, u], i) => [i ? ', ' : '', h('a', { href: u }, n)]))));
 }
-{ const m = tar.get('edzes2', null); if (m) { for (const [i, v] of [['kor', m.kor], ['allapot', m.a], ['edzettseg', m.fit], ['celod', m.c], ['lovas', m.l]]) if (v != null) $(i).value = v; document.querySelectorAll('#eszkoz button').forEach(b => nyom(b, !!m.e?.includes(b.dataset.e))); document.querySelectorAll('#napok button').forEach(b => nyom(b, !!m.nap?.includes(+b.dataset.e))); } }
+{ const m = tar.get('edzes2', null); if (m) { for (const [i, v] of [['kor', m.kor], ['allapot', m.a], ['edzettseg', m.fit], ['technika', m.te], ['celod', m.c], ['lovas', m.l]]) if (v != null) $(i).value = v; document.querySelectorAll('#eszkoz button').forEach(b => nyom(b, !!m.e?.includes(b.dataset.e))); document.querySelectorAll('#napok button').forEach(b => nyom(b, !!m.nap?.includes(+b.dataset.e))); } }
 $('edzesurlap').onsubmit = e => e.preventDefault();
 $('edzesurlap').oninput = () => terv();
 for (const i of ['eszkoz', 'napok']) $(i).onclick = e => { const b = e.target.closest('button'); if (b) { nyom(b, b.getAttribute('aria-pressed') !== 'true'); terv(); } };
@@ -270,8 +274,8 @@ terv();
 $('helyzetgomb').onclick = async () => {
   const t = $('helyzet').value.trim(); if (!t) return $('helyzet').focus();
   const v = $('helyzetvalasz'), b = $('helyzetgomb'), kiv = i => $(i).selectedOptions[0].text, d = adatok(), [max, ok] = ugrasHatar(d); v.hidden = false; v.replaceChildren(h('p', {}, 'Összeállítom az ötleteket…')); b.disabled = true;
-  const r = 'Magyarul, egyszerűen és tömören adsz edzésötleteket egy lótulajdonosnak. Adj három-öt konkrét feladatot percekkel és ismétlésszámmal, egy heti beosztást, és írd le, milyen jelre kell megállni. A megadott ugrásmagasság-határt soha ne lépd túl. 4 év alatti lónál ne adj lovaglást, futószárat vagy ugrást. Sántaság, láz, friss sérülés vagy fájdalom esetén ne adj edzéstervet, hanem küldd állatorvoshoz. Ne adj gyógyszertanácsot.';
-  try { formaz(v, await kerdez(r, [{ role: 'user', content: `Kor: ${d.kor} év. Állapot: ${kiv('allapot')}. Edzettség: ${kiv('edzettseg')}. Lovas: ${kiv('lovas')}. Cél: ${kiv('celod')}. Edzésnapok: ${d.nap.map(i => NAPNEV[i]).join(', ')}. Eszközök: ${[...d.e].join(', ') || 'nincs'}. Ugrás felső határa: ${max} cm${ok ? ' (' + ok + ')' : ''}.\n${t}` }], [], s => formaz(v, s))); }
+  const r = 'Magyarul, egyszerűen és tömören adsz edzésötleteket egy lótulajdonosnak. Adj három-öt konkrét feladatot percekkel és ismétlésszámmal, egy heti beosztást, és írd le, milyen jelre kell megállni. A megadott ugrásmagasság-határt soha ne lépd túl. Ha a ló technikailag fejlettebb a koránál, adj ügyesebb, pontosabb, de kis terhelésű feladatokat. 4 év alatti lónál ne adj lovaglást, futószárat vagy ugrást. Sántaság, láz, friss sérülés vagy fájdalom esetén ne adj edzéstervet, hanem küldd állatorvoshoz. Ne adj gyógyszertanácsot.';
+  try { formaz(v, await kerdez(r, [{ role: 'user', content: `Kor: ${d.kor} év. Állapot: ${kiv('allapot')}. Edzettség: ${kiv('edzettseg')}. Technikai szint: ${TECHN[d.te]} (testileg és izomzatban a valódi korának megfelelő). Lovas: ${kiv('lovas')}. Cél: ${kiv('celod')}. Edzésnapok: ${d.nap.map(i => NAPNEV[i]).join(', ')}. Eszközök: ${[...d.e].join(', ') || 'nincs'}. Ugrás felső határa: ${max} cm${ok ? ' (' + ok + ')' : ''}.\n${t}` }], [], s => formaz(v, s))); }
   catch (x) { v.replaceChildren(h('p', {}, hibaSzoveg(x))); } finally { b.disabled = false; }
 };
 
