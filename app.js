@@ -162,7 +162,7 @@ function hivas() { const v = $('orvos').value.trim(); $('hivas').hidden = !/\d{6
 $('orvos').value = tar.get('orvos', ''); $('orvos').oninput = () => { tar.set('orvos', $('orvos').value); hivas(); }; hivas();
 
 /* 2. Sütemények */
-const valaszt = new Set(); let csakCukor = false, tobb = false;
+const valaszt = new Set(); let csakCukor = false, tobb = false, mutat_ = 24;
 // „méz vagy melasz” jellegű sorok: bármelyik hozzávaló jó, amelyik szerepel benne
 const to = s => { const t = sima(s); return t.length > 3 ? t.replace(/[aeiou]$/, '') : t; };
 const vagy = r => r.h.filter(s => / vagy /.test(s)).map(s => sima(s).replace('melaszos ', ''));
@@ -176,7 +176,8 @@ function cimke(szo) {
   const c = CIMKEK.filter(([c]) => t.startsWith(to(c))).map(([c]) => [c, to(c).length]);
   return [...sz, ...c].sort((a, b) => b[1] - a[1])[0]?.[0] ?? (t.length > 2 ? CIMKEK.find(([c]) => sima(c).startsWith(t))?.[0] : null);
 }
-function receptek() {
+function receptek(marad) {
+  if (marad !== true) mutat_ = 24; // új keresésnél elölről
   nyom($('szurmind'), !csakCukor); $('szurmind').className = csakCukor ? '' : 'fo'; nyom($('szuralacsony'), csakCukor); $('szuralacsony').className = csakCukor ? 'fo' : '';
   document.querySelectorAll('#hozzavalok [data-c]').forEach((b, i) => { nyom(b, valaszt.has(b.dataset.c)); b.hidden = !tobb && i >= 16 && !valaszt.has(b.dataset.c); });
   $('tobb').textContent = tobb ? 'Kevesebb hozzávaló' : 'Több hozzávaló';
@@ -198,11 +199,13 @@ function receptek() {
   $('ismeretlen').hidden = !ismeretlen.length; $('ismeretlen').textContent = 'Ezt egyik recept sem használja: ' + ismeretlen.join(', ') + '.';
   $('talalatszam').textContent = uz; $('tiltva').hidden = !tiltva.length; $('tiltva').textContent = tiltva.join(', ') + ' árthat a lónak, ilyet ne tegyél a süteménybe.';
   $('torol').hidden = !ossz && !szabad.length;
-  $('receptek').replaceChildren(...lista.map(({ r }) => h('article', {}, h('h3', {}, r.n), h('span', { class: 'cimke' + (r.cukor === 'magas' ? ' m' : '') }, r.cukor === 'magas' ? 'Cukros, csak ritkán' : 'Nincs hozzáadott cukor'), h('div', { class: 'adat' }, [r.ido, r.suto, r.db].filter(Boolean).map(x => h('span', {}, x))), h('ul', {}, r.h.map(x => h('li', {}, x))), h('ol', {}, r.l.map(x => h('li', {}, x))), (r.megj || r.cukor === 'alacsony') && h('p', { class: 'kis' }, r.megj || 'Hozzáadott cukor nélkül is tartalmaz keményítőt vagy gyümölcscukrot, ezért anyagcsere-beteg lónak nem való.'), h('p', {}, 'Eredeti recept: ', h('a', { href: r.f[1] }, r.f[0])))));
+  $('tovabbi').hidden = lista.length <= mutat_; $('tovabbi').textContent = 'További receptek (' + (lista.length - mutat_) + ')';
+  $('receptek').replaceChildren(...lista.slice(0, mutat_).map(({ r }) => h('article', {}, h('h3', {}, r.n), h('span', { class: 'cimke' + (r.cukor === 'magas' ? ' m' : '') }, r.cukor === 'magas' ? 'Cukros, csak ritkán' : 'Nincs hozzáadott cukor'), h('div', { class: 'adat' }, [r.ido, r.suto, r.db].filter(Boolean).map(x => h('span', {}, x))), h('ul', {}, r.h.map(x => h('li', {}, x))), h('ol', {}, r.l.map(x => h('li', {}, x))), (r.megj || r.cukor === 'alacsony') && h('p', { class: 'kis' }, r.megj || 'Hozzáadott cukor nélkül is tartalmaz keményítőt vagy gyümölcscukrot, ezért anyagcsere-beteg lónak nem való.'), h('p', {}, 'Eredeti recept: ', h('a', { href: r.f[1] }, r.f[0])))));
 }
 $('hozzavalok').append(...CIMKEK.map(([c, n]) => h('button', { type: 'button', 'data-c': c, 'aria-pressed': 'false', onclick: () => { valaszt.has(c) ? valaszt.delete(c) : valaszt.add(c); receptek(); } }, c + ' (' + n + ')')));
 $('hozzavalok').append(h('button', { type: 'button', id: 'tobb', style: 'font-weight:600;border-color:var(--btn)', onclick: () => { tobb = !tobb; receptek(); } }));
 $('keres').oninput = receptek;
+$('tovabbi').onclick = () => { const elso = mutat_; mutat_ += 24; receptek(true); $('receptek').children[elso]?.scrollIntoView({ block: 'center' }); };
 $('torol').onclick = () => { valaszt.clear(); $('keres').value = ''; receptek(); };
 $('szurmind').onclick = () => { csakCukor = false; receptek(); }; $('szuralacsony').onclick = () => { csakCukor = true; receptek(); }; receptek();
 
