@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lókönyv</title>
-<meta name="claude:search" content="Magyar nyelvű lovas kézikönyv négy fejezettel: tünetkereső szöveggel és fényképpel, lósütemény receptek forráslinkkel, edzésterv-készítő, valamint felolvasott, lépésenkénti földi munka kezdőknek. Sárga, fekete és piros, nagy lófejjel a címlapon. Horse care handbook, groundwork trainer.">
+<meta name="claude:search" content="Magyar nyelvű lovas kézikönyv négy fejezettel: tünetkereső szöveggel és fényképpel, negyven lósütemény recept forráslinkkel és hozzávalós keresővel, edzésterv-készítő, valamint felolvasott, lépésenkénti földi munka kezdőknek. Sárga, fekete és piros, nagy lófejjel a címlapon. Horse care handbook, groundwork trainer.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b110d);--ink:light-dark(#24140e,#fbf3ea);--sub:light-dark(#66544a,#cbb9ab);--line:light-dark(#e2d8d0,#4a362c);--hay:#f6c52c;--bay:#2b1610;--red:light-dark(#c4202c,#ff7a78);--soft:light-dark(#fdf3cf,#33221a);--btn:light-dark(#2b1610,#f6c52c);--btnt:light-dark(#fff,#2b1610)}
@@ -52,7 +52,7 @@ nav a[aria-current]{border-color:var(--hay)}
  <div><h1>Lókönyv</h1><p>Kézikönyv az istállóba: baj esetén, sütéshez, edzéshez és az első közös lépésekhez.</p>
  <ol>
  <li><a href="#betegseg"><b>Mi baja a lovamnak?</b>Írd le a tüneteket vagy küldj fényképet</a></li>
- <li><a href="#sutemeny"><b>Lósütemények</b>Hat recept forráslinkkel</a></li>
+ <li><a href="#sutemeny"><b>Lósütemények</b>Negyven recept, hozzávalók szerint is kereshető</a></li>
  <li><a href="#edzes"><b>Edzésterv</b>A lovad korához és állapotához igazítva</a></li>
  <li><a href="#foldrol"><b>Szabadidomítás földről</b>Felolvassa a teendőt, te közben csinálod</a></li>
  </ol></div>
@@ -138,8 +138,10 @@ aside{display:grid;gap:22px}
 </style>
 <section id="sutemeny" hidden>
  <div class="band fej"><h2>Lósütemények</h2><p>Napi egy-két darab elég. Új süteményből először csak egy falatot adj, és mindig törd kis darabokra, hogy ne akadjon a torkán.</p></div>
- <div class="band"><div class="sor" style="margin-bottom:22px"><button id="szurmind" aria-pressed="true" class="fo">Mind</button><button id="szuralacsony" aria-pressed="false">Hozzáadott cukor nélkül</button></div><div id="receptek"></div><p class="kis">A csészében megadott mennyiségek grammra és deciliterre átszámolva szerepelnek, ezért közelítő értékek.</p></div>
- <div class="band tilos"><div class="ket"><div><h3>Ezeket soha ne tedd bele</h3><ul style="margin-top:12px"><li>Csokoládé, kakaó, kávé, tea</li><li>Hagyma és fokhagyma</li><li>Avokádó, főleg a héja és a magja</li><li>Nyers burgonya, a paradicsom és a burgonya zöld része</li><li>Rebarbara</li><li>Gyümölcsmag, egész alma, penészes liszt vagy zab</li></ul></div>
+ <div class="band"><label for="keres" style="max-width:640px">Milyen hozzávalóid vannak?<input id="keres" type="search" autocomplete="off" placeholder="Például: répa, zab, méz"></label>
+ <div class="chip" id="hozzavalok" style="margin-top:12px"></div><p id="tiltva" class="veszely" role="alert" style="margin-bottom:14px" hidden></p>
+ <div class="sor" style="margin-bottom:22px"><button id="szurmind" aria-pressed="true" class="fo">Mind</button><button id="szuralacsony" aria-pressed="false">Hozzáadott cukor nélkül</button><button id="torol" hidden>Keresés törlése</button><b id="talalatszam" aria-live="polite"></b></div><div id="receptek"></div><p class="kis">A csészében megadott mennyiségek grammra és deciliterre átszámolva szerepelnek, ezért közelítő értékek.</p></div>
+ <div class="band tilos"><div class="ket"><div><h3>Ezeket soha ne tedd bele</h3><ul style="margin-top:12px"><li>Csokoládé, kakaó, kávé, tea</li><li>Hagyma és fokhagyma</li><li>Avokádó, főleg a héja és a magja</li><li>Nyers burgonya, a paradicsom és a burgonya zöld része</li><li>Rebarbara</li><li>Gyümölcsmag, penészes liszt vagy zab</li></ul><p style="margin-top:12px"><b>Egész alma vagy nagy almadarab:</b> nem mérgező, de megakadhat a ló torkán. Mindig reszeld le vagy vágd vékonyra, és vedd ki a magházát.</p></div>
  <div><h3>Mikor ne kapjon süteményt?</h3><p style="margin-top:12px">Patairha-gyulladás, inzulinrezisztencia, Cushing-kór vagy túlsúly mellett kerüld a melaszos, mézes és lisztes recepteket, és kérdezd meg az állatorvost. Versenyző lónál nézd meg a doppinglistát is.</p><p class="kis" style="color:#e4cfc0;margin-top:12px">Források: <a href="https://esc.rutgers.edu/?p=2177">Rutgers University</a>, <a href="https://www.horseillustrated.com/horse-health-toxic-horse-treats">Horse Illustrated</a>, <a href="https://madbarn.com/diy-horse-treat-recipes/">Mad Barn</a></p></div></div></div>
 </section>
 
