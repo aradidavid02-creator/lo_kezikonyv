@@ -14,7 +14,7 @@ Egy-két perc múlva itt él az oldal: https://aradidavid02-creator.github.io/lo
 
 ## Képelemzés
 
-A tünetlista, a receptek, az edzésterv és a felolvasás kulcs nélkül működik. A fénykép értékeléséhez a látogató saját Anthropic API-kulcsa kell, amelyet az oldalon ad meg. A kulcs csak az adott böngészőlapban marad meg. **Kulcsot soha ne írj a kódba, mert a repó nyilvános.**
+A tünetlista, a mért értékek kiértékelése, a receptek, az edzésterv és a felolvasás kulcs nélkül működik. A fénykép értékeléséhez a látogató saját Anthropic API-kulcsa kell, amelyet az oldalon ad meg. A kulcs csak az adott böngészőlapban marad meg. **Kulcsot soha ne írj a kódba, mert a repó nyilvános.**
 
 ## Fájlok
 

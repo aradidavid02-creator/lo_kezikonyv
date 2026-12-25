@@ -51,7 +51,7 @@ nav a[aria-current]{border-color:var(--hay)}
 <section id="cimlap">
  <div><h1>Lókönyv</h1><p>Kézikönyv az istállóba: baj esetén, sütéshez, edzéshez és az első közös lépésekhez.</p>
  <ol>
- <li><a href="#betegseg"><b>Mi baja a lovamnak?</b>Írd le a tüneteket vagy küldj fényképet</a></li>
+ <li><a href="#betegseg"><b>Mi baja a lovamnak?</b>Jelöld be a tüneteket, és azonnal választ kapsz</a></li>
  <li><a href="#sutemeny"><b>Lósütemények</b>Nyolcvan recept, hozzávalók szerint is kereshető</a></li>
  <li><a href="#edzes"><b>Edzésterv</b>Heti beosztás konkrét feladatokkal, a ló korához igazítva</a></li>
  <li><a href="#foldrol"><b>Szabadidomítás földről</b>20 lecke és egy különleges felszállás, felolvasva</a></li>
@@ -98,22 +98,22 @@ aside{display:grid;gap:22px}
 </style>
 <main>
 <section id="betegseg" hidden>
- <div class="band fej"><h2>Mi baja a lovamnak?</h2><p>Írd le, mit látsz, jelöld be a tüneteket, vagy küldj fényképet. Ez segít eldönteni, mennyire sürgős a baj, de nem állatorvosi diagnózis.</p></div>
+ <div class="band fej"><h2>Mi baja a lovamnak?</h2><p>Jelöld be a tüneteket, add meg a mért értékeket, és azonnal választ kapsz. Le is írhatod, vagy küldhetsz fényképet. Ez segít eldönteni, mennyire sürgős a baj, de nem állatorvosi diagnózis.</p></div>
  <div class="band ket">
   <div>
    <div id="chat" aria-live="polite"></div>
    <form id="urlap">
-    <label for="tunet">Mit veszel észre?<textarea id="tunet" rows="3" placeholder="Például: reggel óta kapar, a hasát nézi, és nem evett"></textarea></label>
+    <details id="tunetlista" open><summary>1. Milyen tüneteket látsz?</summary><div id="chipek"></div></details>
+    <details id="meresek" open><summary>2. Mért értékek, ha tudod</summary><div class="meres">
+     <label for="homerseklet">Láz (°C)<input id="homerseklet" inputmode="decimal" autocomplete="off" placeholder="37,8"></label>
+     <label for="pulzus">Pulzus<input id="pulzus" inputmode="numeric" autocomplete="off" placeholder="36"></label>
+     <label for="legzes">Légzés<input id="legzes" inputmode="numeric" autocomplete="off" placeholder="12"></label></div><p class="kis" style="margin-top:8px">Pulzus és légzés: egy perc alatt, pihenő lónál.</p></details>
+    <label for="tunet">3. Mást is észrevettél? Nem kötelező.<textarea id="tunet" rows="2" placeholder="Például: reggel óta kapar, és nem evett"></textarea></label>
     <div class="kepek" id="elonezet"></div>
-    <details id="tunetlista"><summary>Tünetek kiválasztása listából</summary><div id="chipek"></div></details>
-    <details><summary>Mért értékek megadása</summary><div class="meres">
-     <label for="homerseklet">Láz (°C)<input id="homerseklet" inputmode="decimal" placeholder="37,8"></label>
-     <label for="pulzus">Pulzus<input id="pulzus" inputmode="numeric" placeholder="36"></label>
-     <label for="legzes">Légzés<input id="legzes" inputmode="numeric" placeholder="12"></label></div></details>
     <div class="sor"><button class="fo" id="kuld">Mi lehet ez?</button><button type="button" id="kepgomb">Fénykép hozzáadása</button><button type="button" id="ujra" hidden>Új eset</button></div>
     <input type="file" id="kep" accept="image/*" multiple hidden>
     <p class="kis" id="aiallapot"></p>
-    <div id="kulcsdoboz" hidden><details><summary>Képelemzés bekapcsolása</summary><p class="kis">A fényképeket és a szabad kérdéseket a Claude értékeli. Ehhez saját Anthropic API-kulcs kell, a használat a kulcs tulajdonosát terheli. A kulcs csak ebben a böngészőlapban marad meg.</p><div class="sor" style="margin-top:10px"><input id="apikulcs" type="password" autocomplete="off" aria-label="Anthropic API-kulcs" placeholder="API-kulcs" style="flex:1 1 200px"><button type="button" id="kulcsment">Bekapcsolom</button></div></details></div>
+    <div id="kulcsdoboz" hidden><details><summary>Fénykép elemzése (nem kötelező)</summary><p class="kis">A tünetlista, a mért értékek és a leírás e nélkül is működik. Csak a fényképet és a szabad kérdéseket értékeli a Claude, és ehhez saját Anthropic API-kulcs kell, a használat a kulcs tulajdonosát terheli. A kulcs csak ebben a böngészőlapban marad meg.</p><div class="sor" style="margin-top:10px"><input id="apikulcs" type="password" autocomplete="off" aria-label="Anthropic API-kulcs" placeholder="API-kulcs" style="flex:1 1 200px"><button type="button" id="kulcsment">Bekapcsolom</button></div></details></div>
    </form>
   </div>
   <aside>

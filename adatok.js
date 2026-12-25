@@ -42,16 +42,18 @@ const TUNETEK = {
   gorcs:     {n:'Görcsöl, izomremegés', cs:'Szem, idegek', re:/\bgorcs(ol|os|ei|roham)|remeg|raszkod|izomrang/, piros:1},
   szajzar:   {n:'Merev nyak és fark, nem tudja nyitni a száját', cs:'Szem, idegek', re:/szajzar|nem (tudja )?(nyit|kinyit)\w*.{0,14}szaj|harmadik szemhej|merev\w*.{0,10}(nyak|fark|ful)/, piros:1},
   sotetvizelet:{n:'Sötét, kávészínű vizelet', cs:'Szem, idegek', re:/(sotet|barna|kave|voros|veres)\w*.{0,14}(vizelet|pisi)|(vizelet|pisi)\w*.{0,14}(sotet|barna|kave|voros|veres)/, piros:1},
+  // Mérésből jön, a listában nem választható
+  gyorspulzus:{n:'Magas pulzus', cs:'', re:/szapora pulzus|magas pulzus|gyors szivver/},
   sokiszik:  {n:'Sokat iszik és vizel', cs:'Szem, idegek', re:/sokat (iszik|vizel|pisil)/}
 };
 
 // s: tünet → súly. surgos: 3 = azonnal hívd, 2 = még ma, 1 = napokon belül
 const BETEGSEGEK = [
- {n:'Kólika (hasi fájdalom)', surgos:3, s:{kapar:3,hasnez:5,hempereg:5,nemeszik:2,nemtrag:4,puffadt:4,izzad:2,bagyadt:1,hasmenes:1},
+ {n:'Kólika (hasi fájdalom)', surgos:3, s:{kapar:3,hasnez:5,hempereg:5,nemeszik:2,nemtrag:4,puffadt:4,gyorspulzus:3,izzad:2,bagyadt:1,hasmenes:1},
   mi:'Gyűjtőnév minden hasi fájdalomra a gázosodástól a bélcsavarodásig. Enyhén is indulhat, és gyorsan súlyosbodhat.',
   tedd:['Hívd az állatorvost, és mondd be a pulzust, a hőmérsékletet és az utolsó trágyázás idejét.','Vedd el a szénát és az abrakot.','Ha nyugodt, sétáltasd kézen. Ha vadul hempereg, ne állj a közelébe.'],
   ne:'Ne adj fájdalomcsillapítót az orvos utasítása nélkül, mert elfedheti a tüneteket.'},
- {n:'Savós patairha-gyulladás (laminitisz)', surgos:3, s:{hatradol:6,melegpata:4,santa:2,nemterhel:1,bagyadt:1},
+ {n:'Savós patairha-gyulladás (laminitisz)', surgos:3, s:{hatradol:6,melegpata:4,gyorspulzus:2,santa:2,nemterhel:1,bagyadt:1},
   mi:'A patacsontot tartó szövet gyulladása. Gyakori túlsúlyos lónál, dús legelő vagy sok abrak után.',
   tedd:['Hívd az állatorvost még most.','Hagyd puha, vastagon almozott helyen állni.','Vedd le a legelőről, és ne adj abrakot.'],
   ne:'Ne sétáltasd és ne mozgasd feleslegesen.'},
@@ -71,7 +73,7 @@ const BETEGSEGEK = [
   mi:'Az ín túlnyúlt vagy részben elszakadt. A meleg, duzzadt ín akkor is figyelmeztető jel, ha a ló még alig sántít.',
   tedd:['Azonnal hagyd abba a munkát.','Hűtsd hideg vízzel 15–20 percig.','Hívj állatorvost, ultrahang is kellhet.'],
   ne:'Ne lovagold, amíg az orvos nem engedi.'},
- {n:'Izomkárosodás munka után (rabdomiolízis)', surgos:3, s:{merev:6,sotetvizelet:6,izzad:2,hatradol:1,nemterhel:1,gorcs:1},
+ {n:'Izomkárosodás munka után (rabdomiolízis)', surgos:3, s:{merev:6,sotetvizelet:6,gyorspulzus:1,izzad:2,hatradol:1,nemterhel:1,gorcs:1},
   mi:'Az izomrostok szétesnek, gyakran pihenőnap utáni munkánál. A sötét vizelet a vesét is veszélyezteti.',
   tedd:['Állítsd meg a lovat ott, ahol van.','Hívd az állatorvost.','Takard be, és kínáld vízzel.'],
   ne:'Ne léptesd haza.'},
@@ -115,7 +117,7 @@ const BETEGSEGEK = [
   mi:'Lehet sérülés vagy visszatérő belső szemgyulladás (holdvakság). Órák alatt romolhat, és vaksághoz vezethet.',
   tedd:['Még ma hívj állatorvost.','Vidd sötét helyre, vagy tegyél rá légymaszkot.'],
   ne:'Ne tegyél bele régi szemkenőcsöt. A szteroidos krém sérült szaruhártyán súlyos bajt okozhat.'},
- {n:'Hőguta', surgos:3, s:{izzad:3,nehezleg:4,bagyadt:2,tantorog:2,lazas:2},
+ {n:'Hőguta', surgos:3, s:{izzad:3,nehezleg:4,gyorspulzus:2,bagyadt:2,tantorog:2,lazas:2},
   mi:'Meleg időben, munka vagy szállítás közben túlhevül a ló.',
   tedd:['Vidd árnyékba, és locsold folyamatosan hideg vízzel az egész testét.','Kínáld vízzel.','Hívd az állatorvost.'],
   ne:'Ne tegyél rá takarót vagy vizes törülközőt.'},

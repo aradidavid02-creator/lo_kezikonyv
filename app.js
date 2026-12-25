@@ -67,11 +67,20 @@ function ertekel(szoveg, jelek, m) {
   const t = new Set([...jelek, ...felismer(szoveg)]), riaszt = [];
   if (m.ho > 38.3) { t.add('lazas'); riaszt.push('a hőmérséklete ' + String(m.ho).replace('.', ',') + ' °C'); }
   if (m.ho != null && m.ho < 36.5) riaszt.push('a hőmérséklete alacsony');
-  if (m.pu > 50) riaszt.push('a pulzusa ' + m.pu); if (m.le > 30) { t.add('nehezleg'); riaszt.push('a légzésszáma ' + m.le); }
+  if (m.pu > 50) { t.add('gyorspulzus'); riaszt.push('a pulzusa ' + m.pu); } if (m.le > 30) { t.add('nehezleg'); riaszt.push('a légzésszáma ' + m.le); }
   for (const id of t) if (TUNETEK[id].piros) riaszt.push(TUNETEK[id].n.toLowerCase());
-  const lista = BETEGSEGEK.map(b => { let p = 0, mind = 0; const e = []; for (const [k, s] of Object.entries(b.s)) { mind += s; if (t.has(k)) { p += s; e.push(k); } } return { b, p: p / Math.sqrt(mind), nyers: p, e }; }).filter(x => x.nyers >= 3).sort((a, b) => b.p - a.p).slice(0, 3);
+  const mindl = BETEGSEGEK.map(b => { let p = 0, mind = 0; const e = []; for (const [k, s] of Object.entries(b.s)) { mind += s; if (t.has(k)) { p += s; e.push(k); } } return { b, p: p / Math.sqrt(mind), nyers: p, e }; }).filter(x => x.nyers).sort((a, b) => b.p - a.p), eros = mindl.filter(x => x.nyers >= 3);
+  const lista = (eros.length ? eros : mindl).slice(0, 3); // kevés jelnél a gyengébb egyezést is megmutatjuk
   return { t, riaszt: [...new Set(riaszt)], lista };
 }
+// Mért értékek értékelése a felnőtt ló nyugalmi értékeihez képest
+const MERES = [
+  { k: 'ho', n: 'Hőmérséklet', e: ' °C', ok: [37.2, 38.3], hat: [30, 44], sok: 'lázas, hívd az állatorvost', keves: v => v < 36.5 ? 'túl alacsony, hívd az állatorvost' : 'kicsit alacsony, mérd meg újra' },
+  { k: 'pu', n: 'Pulzus', e: '/perc', ok: [24, 44], hat: [10, 250], sok: v => v > 50 ? 'túl magas, hívd az állatorvost' : 'kicsit magas, mérd meg újra 10 perc nyugalom után', keves: 'alacsony, számold újra egy teljes percig' },
+  { k: 'le', n: 'Légzés', e: '/perc', ok: [8, 20], hat: [2, 200], sok: v => v > 30 ? 'túl szapora, hívd az állatorvost' : 'kicsit szapora, mérd meg újra 10 perc nyugalom után', keves: 'alacsony, számold újra egy teljes percig' }
+];
+const hibasMeres = m => MERES.filter(x => m[x.k] != null && (m[x.k] < x.hat[0] || m[x.k] > x.hat[1]));
+const meresLista = m => MERES.filter(x => m[x.k] != null).map(x => { const v = m[x.k], f = s => typeof s === 'function' ? s(v) : s, baj = v > x.ok[1] ? f(x.sok) : v < x.ok[0] ? f(x.keves) : ''; return h('li', {}, x.n + ': ', h('b', {}, String(v).replace('.', ',') + x.e), baj ? h('span', { class: 's3' }, ', ' + baj) : ', rendben'); });
 const SURG = { 3: 'Azonnal hívj állatorvost', 2: 'Még ma beszélj állatorvossal', 1: 'Pár napon belül vizsgáltasd meg' };
 const talalat = (x, nyitva) => h('details', { class: 'talalat', open: nyitva }, h('summary', {}, x.b.n), h('p', { class: 'surg s' + x.b.surgos }, SURG[x.b.surgos]), h('p', {}, x.b.mi), h('p', { class: 'kis' }, 'Ezek illenek rá: ' + x.e.map(k => TUNETEK[k].n.toLowerCase()).join('; ')), h('ul', {}, x.b.tedd.map(s => h('li', {}, s))), h('p', {}, h('b', {}, x.b.ne)));
 
@@ -106,23 +115,31 @@ $('tunet').onpaste = e => { if (e.clipboardData.files.length) { e.preventDefault
 $('tunet').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('urlap').requestSubmit(); } };
 
 let esetSzam = 0;
-$('urlap').onsubmit = async e => {
-  e.preventDefault();
+$('urlap').onsubmit = e => { e.preventDefault(); kuldes(false); };
+// Bejelölt tünethez és méréshez nem kell AI: azt az oldal maga értékeli, kulcs és fiók nélkül.
+async function kuldes(kertAI) {
   const szoveg = $('tunet').value.trim(), m = { ho: szam('homerseklet'), pu: szam('pulzus'), le: szam('legzes') }, valasztott = [...jel].map(k => TUNETEK[k].n);
-  const meres = [m.ho != null && 'hőmérséklet ' + m.ho + ' °C', m.pu != null && 'pulzus ' + m.pu, m.le != null && 'légzés ' + m.le].filter(Boolean).join(', ');
-  if (!szoveg && !valasztott.length && !kepek.length && !meres) { aiAllapot('Írj le egy tünetet, válassz a listából, vagy adj hozzá képet.'); $('tunet').focus(); return; }
+  const meres = [m.ho != null && 'hőmérséklet ' + String(m.ho).replace('.', ',') + ' °C', m.pu != null && 'pulzus ' + m.pu, m.le != null && 'légzés ' + m.le].filter(Boolean).join(', ');
+  if (!szoveg && !valasztott.length && !kepek.length && !meres) { aiAllapot('Jelölj be legalább egy tünetet, írj be egy mért értéket, vagy írd le, mit látsz.'); return; }
+  const rossz = hibasMeres(m); if (rossz.length) { aiAllapot('Nézd meg újra ezt az értéket: ' + rossz.map(x => x.n.toLowerCase()).join(', ') + '. Ilyen értéke nem lehet egy lónak.'); return; }
   const eset = esetSzam, uj = kepek; eddig += '\n' + szoveg;
   const teljes = [szoveg, valasztott.length && 'Bejelölt tünetek: ' + valasztott.join('; '), meres && 'Mért értékek: ' + meres].filter(Boolean).join('\n') || 'Nézd meg a képet, mi lehet a baj?';
   $('chat').append(h('div', { class: 'en' }, uj.length ? h('div', { class: 'kepek' }, uj.map(kepElem)) : null, ...teljes.split('\n').map(s => h('p', {}, s))));
   const r = ertekel(eddig, jel, m), o = h('div', { class: 'o' });
   if (r.riaszt.length) o.append(h('div', { class: 'veszely' }, h('b', {}, 'Hívd most az állatorvost'), h('span', {}, 'Figyelmeztető jel: ' + r.riaszt.join('; ') + '.')));
-  const ai = vanAI(), aiHely = h('div', { style: 'display:grid;gap:10px' });
+  const ai = vanAI() && (kertAI || !!szoveg || !!uj.length), aiHely = h('div', { style: 'display:grid;gap:10px' });
   if (ai) { aiHely.append(h('p', {}, uj.length ? 'Nézem a képet és a tüneteket…' : 'Átgondolom a tüneteket…')); o.append(aiHely); }
+  const mert = meresLista(m); if (mert.length) o.append(h('div', {}, h('b', {}, 'Mért értékek'), h('ul', {}, mert)));
   if (r.lista.length) o.append(h('b', {}, ai ? 'A tünetlista szerint ezek jöhetnek szóba' : 'Ezek jöhetnek szóba'), ...r.lista.map((x, i) => talalat(x, !ai && i === 0)));
+  else if (mert.length && !szoveg && !valasztott.length) o.append(h('p', {}, r.riaszt.length ? 'Jelöld be a tüneteket is, és megmutatom, mi állhat mögötte.' : 'Az értékekből nem látszik vészjel, de ez nem zár ki betegséget. Ha mást is észreveszel rajta, jelöld be a listában.'));
   else if (!ai && (szoveg || valasztott.length)) o.append(h('p', {}, 'Ebből még nem tudok betegségre következtetni. Írj több részletet, vagy jelölj be tüneteket a listából: mióta tart, eszik-e, sántít-e, lázas-e?'));
+  // Pontosító kérdés: a szóba jöhető bajok még be nem jelölt jelei
+  const tovabb = [...new Set(r.lista.flatMap(x => Object.entries(x.b.s).sort((a, b) => b[1] - a[1]).slice(0, 4).map(e => e[0])))].filter(k => !r.t.has(k) && TUNETEK[k].cs).slice(0, 6);
+  if (tovabb.length) o.append(h('div', {}, h('b', {}, 'Látod rajta ezek közül valamelyiket is?'), h('div', { class: 'chip', style: 'margin-bottom:0' }, tovabb.map(k => h('button', { type: 'button', onclick: ev => { ev.currentTarget.disabled = true; jel.add(k); nyom($('j-' + k), true); kuldes(false); } }, TUNETEK[k].n)))));
+  if (!ai && vanAI()) o.append(h('div', {}, h('button', { type: 'button', onclick: ev => { ev.currentTarget.disabled = true; kuldes(true); } }, 'Kérdezd meg a Claude-ot is')));
   if (!ai && uj.length) o.append(h('p', {}, 'A képet itt csak bekapcsolt képelemzéssel tudom értékelni. Addig írd le szövegben, mit látsz rajta.'));
   $('chat').append(o); o.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-  $('tunet').value = ''; kepek = []; elonezet(); $('ujra').hidden = false; $('kuld').textContent = 'Küldés'; $('tunetlista').open = false; aiAllapot();
+  $('tunet').value = ''; kepek = []; elonezet(); $('ujra').hidden = false; $('kuld').textContent = 'Küldés'; aiAllapot();
   if (!ai) return;
   if (uj.length) kuldottKepek = [...kuldottKepek, ...uj].slice(-3);
   const uzenetek = [...tortenet, { role: 'user', content: teljes }];
@@ -136,7 +153,7 @@ $('urlap').onsubmit = async e => {
 };
 $('ujra').onclick = () => { esetSzam++; tortenet = []; kuldottKepek = []; kepek = []; eddig = ''; jel.clear(); document.querySelectorAll('#chipek button').forEach(b => nyom(b, false)); $('chat').replaceChildren(); $('urlap').reset(); elonezet(); $('ujra').hidden = true; $('kuld').textContent = 'Mi lehet ez?'; };
 function aiAllapot(hiba) {
-  $('aiallapot').textContent = hiba || (vanAI() ? 'A szöveget és a képeket a Claude értékeli. Kérdezhetsz tovább is.' : 'Most a beépített tünetlista válaszol.');
+  $('aiallapot').textContent = hiba || (vanAI() ? 'A bejelölt tüneteket és a mért értékeket az oldal maga értékeli. Szövegre és képre a Claude is válaszol.' : 'Kulcs és regisztráció nélkül működik.');
   $('kulcsdoboz').hidden = !!sample || !window.LO_KULCS || !!window.LO_KULCS.get();
   $('aiterv').style.display = vanAI() ? 'grid' : 'none'; $('aiterv').hidden = !vanAI();
 }
