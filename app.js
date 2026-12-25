@@ -276,8 +276,11 @@ $('helyzetgomb').onclick = async () => {
 };
 
 /* 4. Felolvasott földi munka */
-let lecke = Math.min(tar.get('lecke', 0), LECKEK.length - 1), lepes = 0, megy = false, futas = 0, ido = 0, zar = null, utter = null;
+let lecke = Math.min(tar.get('lecke', 0), LECKEK.length - 1), lepes = 0, szak = 0, megy = false, futas = 0, ido = 0, zar = null, utter = null;
 const kesz = new Set(tar.get('kesz', []));
+const resz = () => LECKEK[lecke].sz?.[szak] ?? LECKEK[lecke]; // szakaszos leckénél az aktuális szakasz
+const feltetel = () => 'Csak akkor kezdd el, ha ' + resz().felt[0].toLowerCase() + resz().felt.slice(1);
+const szakKesz = new Set(tar.get('szak', []));
 const magyar = () => 'speechSynthesis' in window ? speechSynthesis.getVoices().find(v => /^hu/i.test(v.lang)) : null;
 const mod = () => magyar() ? 'gep' : tts ? 'claude' : 'speechSynthesis' in window && !speechSynthesis.getVoices().length ? 'gep' : 'nema';
 function hangAllapot() { $('hangallapot').textContent = mod() === 'nema' ? 'Ezen az eszközön nincs magyar felolvasóhang, ezért a lépések most csak szövegben jelennek meg. Telepíts magyar hangot a készülék beszédbeállításainál, vagy nyisd meg az oldalt másik telefonon.' : 'A képernyő maradjon bekapcsolva, különben a felolvasás megállhat.'; }
@@ -298,30 +301,40 @@ const savra = p => $('sav').firstElementChild.style.width = p + '%';
 function allj(uz) { futas++; megy = false; clearInterval(ido); nemits(); zar?.release?.().catch(() => {}); zar = null; $('indit').textContent = lepes ? 'Folytatás' : 'Indítás'; $('allas').textContent = uz || ''; savra(0); }
 function rajzol() {
   const l = LECKEK[lecke];
-  $('leckek').replaceChildren(...LECKEK.map((x, i) => h('li', {}, h('button', { id: 'lecke-' + i, 'aria-current': i === lecke ? 'true' : null, onclick: () => { lecke = i; lepes = 0; tar.set('lecke', i); allj(); rajzol(); if (innerWidth <= 820) $('lejatszo').scrollIntoView(); } }, (i + 1) + '. ' + x.n, h('small', {}, kesz.has(i) ? 'kész' : x.perc + ' perc')))));
-  $('lcim').textContent = l.n; $('lcel').textContent = l.cel + ' Kell hozzá: ' + l.kell; mutat();
+  $('leckek').replaceChildren(...LECKEK.map((x, i) => h('li', {}, h('button', { id: 'lecke-' + i, 'aria-current': i === lecke ? 'true' : null, onclick: () => { lecke = i; lepes = 0; szak = 0; tar.set('lecke', i); allj(); rajzol(); if (innerWidth <= 820) $('lejatszo').scrollIntoView(); } }, (x.plusz ? '+1. ' : (i + 1) + '. ') + x.n, h('small', {}, kesz.has(i) ? 'kész' : x.sz ? x.sz.length + ' szakasz' : x.perc + ' perc')))));
+  $('lcim').textContent = l.n; $('lcel').textContent = l.cel + ' Kell hozzá: ' + l.kell;
+  $('lfigy').hidden = !l.figy; $('lfigy').textContent = l.figy || ''; $('szakaszok').hidden = !l.sz;
+  $('szakaszok').replaceChildren(...(l.sz || []).map((x, i) => h('button', { type: 'button', id: 'szak-' + i, 'aria-pressed': String(i === szak), onclick: () => { szak = i; lepes = 0; allj(); rajzol(); } }, (i + 1) + '. ' + x.n + (szakKesz.has(i) ? ' ✓' : ''))));
+  $('felt').hidden = !l.sz; $('felt').textContent = l.sz ? feltetel() + (resz().kezi ? ' Ez a szakasz nem lép magától tovább, a segítőd nyomja a Következőt.' : '') : '';
+  mutat();
 }
-function mutat() { const l = LECKEK[lecke].l; $('hol').textContent = 'Lépés: ' + (lepes + 1) + ' / ' + l.length; $('mondat').textContent = l[lepes][0]; $('elozo').disabled = !lepes; $('kovi').disabled = lepes === l.length - 1; }
+function mutat() { const l = resz().l; $('hol').textContent = 'Lépés: ' + (lepes + 1) + ' / ' + l.length; $('mondat').textContent = l[lepes][0]; $('elozo').disabled = !lepes; $('kovi').disabled = lepes === l.length - 1; }
 async function lejatsz() {
   const en = ++futas; clearInterval(ido); nemits(); megy = true; $('indit').textContent = 'Szünet';
   if (!zar && navigator.wakeLock) navigator.wakeLock.request('screen').then(z => megy ? zar = z : z.release()).catch(() => {});
   mutat(); savra(0); $('allas').textContent = 'Figyelj…';
-  await mond(LECKEK[lecke].l[lepes][0]);
+  await mond((resz().felt && !lepes ? feltetel() + ' ' : '') + resz().l[lepes][0]);
   if (en !== futas) return;
-  if (!$('auto').checked) { $('allas').textContent = 'Most te jössz. Ha kész vagy, nyomd meg a Következőt.'; if (lepes === LECKEK[lecke].l.length - 1) vege(); return; }
-  const ossz = LECKEK[lecke].l[lepes][1] * $('tempo').value * 1000, kezd = Date.now();
+  if (!$('auto').checked || resz().kezi) { $('allas').textContent = 'Most te jössz. Ha kész vagy, nyomd meg a Következőt.'; if (lepes === resz().l.length - 1) vege(); return; }
+  const ossz = resz().l[lepes][1] * $('tempo').value * 1000, kezd = Date.now();
   ido = setInterval(() => {
     const m = ossz - (Date.now() - kezd); savra(Math.min(100, 100 - m / ossz * 100)); $('allas').textContent = 'Most te jössz, még ' + Math.max(0, Math.ceil(m / 1000)) + ' másodperc';
     if (m > 0) return; clearInterval(ido);
-    if (lepes < LECKEK[lecke].l.length - 1) { lepes++; lejatsz(); } else vege();
+    if (lepes < resz().l.length - 1) { lepes++; lejatsz(); } else vege();
   }, 250);
 }
-function vege() { kesz.add(lecke); tar.set('kesz', [...kesz]); lepes = 0; allj('Kész a lecke. Hagyd pihenni a lovat, mielőtt folytatjátok.'); $('indit').textContent = 'Újra'; rajzol(); }
-const ugras = d => { lepes = Math.max(0, Math.min(LECKEK[lecke].l.length - 1, lepes + d)); megy ? lejatsz() : mutat(); };
+function vege() {
+  if (LECKEK[lecke].sz) {
+    szakKesz.add(szak); tar.set('szak', [...szakKesz]); if (szak === LECKEK[lecke].sz.length - 1) { kesz.add(lecke); tar.set('kesz', [...kesz]); }
+    lepes = 0; allj(szak < LECKEK[lecke].sz.length - 1 ? 'Kész a szakasz. Gyakoroljátok három külön napon, mielőtt a következőre léptek.' : 'Kész. Hagyd pihenni a lovat, ma már ne ismételjétek.'); $('indit').textContent = 'Újra'; return rajzol();
+  }
+  kesz.add(lecke); tar.set('kesz', [...kesz]); lepes = 0; allj('Kész a lecke. Hagyd pihenni a lovat, mielőtt folytatjátok.'); $('indit').textContent = 'Újra'; rajzol(); }
+const ugras = d => { lepes = Math.max(0, Math.min(resz().l.length - 1, lepes + d)); megy ? lejatsz() : mutat(); };
 $('indit').onclick = () => megy ? allj('Szünet') : lejatsz();
 $('elozo').onclick = () => ugras(-1); $('kovi').onclick = () => ugras(1); $('ismet').onclick = lejatsz;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && megy) { zar = null; navigator.wakeLock?.request('screen').then(z => zar = z).catch(() => {}); } });
 
+$('leckeforras').append('Források: ', ...LECKE_FORRASOK.flatMap(([n, u], i) => [i ? ', ' : '', h('a', { href: u }, n)]), '. A +1. lecke rálépős részéhez nem találtam szakmai leírást, azt óvatos, fokozatos terheléssel állítottam össze.');
 rajzol(); hangAllapot(); aiAllapot(); addEventListener('hashchange', lap); lap();
 if (window.claude?.use) {
   claude.use('sample').then(s => { sample = s; aiAllapot(); }).catch(() => {});

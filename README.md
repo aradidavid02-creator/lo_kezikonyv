@@ -5,7 +5,7 @@ Magyar nyelvű lovas kézikönyv egyetlen weboldalon, telefonra is.
 1. **Betegség**: a leírt vagy bejelölt tünetekből megmutatja a lehetséges bajokat és a sürgősséget. Fényképet is fogad, ha a képelemzés be van kapcsolva.
 2. **Sütik**: 80 lósütemény recept forráslinkkel és hozzávalós keresővel.
 3. **Edzés**: heti beosztás konkrét feladatokkal. A ló kora, állapota, edzettsége és az eszközök alapján szűr, napokra cserélhető feladatokkal.
-4. **Földről**: kezdő földi munka, felolvasott lépésekkel és gyakorlási idővel.
+4. **Földről**: 20 földi lecke és egy szakaszos felszállós lecke, felolvasott lépésekkel és gyakorlási idővel.
 
 ## Közzététel linkkel
 

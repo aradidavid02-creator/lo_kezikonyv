@@ -54,7 +54,7 @@ nav a[aria-current]{border-color:var(--hay)}
  <li><a href="#betegseg"><b>Mi baja a lovamnak?</b>Írd le a tüneteket vagy küldj fényképet</a></li>
  <li><a href="#sutemeny"><b>Lósütemények</b>Nyolcvan recept, hozzávalók szerint is kereshető</a></li>
  <li><a href="#edzes"><b>Edzésterv</b>Heti beosztás konkrét feladatokkal, a ló korához igazítva</a></li>
- <li><a href="#foldrol"><b>Szabadidomítás földről</b>Felolvassa a teendőt, te közben csinálod</a></li>
+ <li><a href="#foldrol"><b>Szabadidomítás földről</b>20 lecke és egy különleges felszállás, felolvasva</a></li>
  </ol></div>
  <svg viewBox="0 0 600 640" role="img" aria-label="Pej ló feje piros kötőfékkel" preserveAspectRatio="xMidYMin slice">
   <circle cx="370" cy="250" r="235" fill="#ffdf6b"/>
@@ -176,11 +176,12 @@ aside{display:grid;gap:22px}
 <style>
 .tanul{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;align-items:start}
 #leckek{display:grid;list-style:none;padding:0}#leckek button{width:100%;justify-content:space-between;border:0;border-bottom:2px solid var(--line);border-radius:0;text-align:left;padding:11px 8px;font-weight:600}
-#leckek button[aria-current]{background:var(--hay);color:#2b1610}#leckek small{font-size:14px;font-weight:400;white-space:nowrap}
+#leckek button[aria-current]{background:var(--hay);color:#2b1610}#leckek small{font-size:14px;font-weight:400;white-space:nowrap;flex:none}
 #lejatszo{background:var(--bay);color:#fff;border-radius:16px;padding:clamp(18px,3vw,34px);display:grid;gap:18px}
 #lejatszo .kis{color:#e4cfc0}#mondat{font-size:clamp(25px,3.6vw,38px);line-height:1.28;font-weight:600;min-height:5.2em;max-width:none}
 #sav{height:12px;background:#573a2e;border-radius:6px;overflow:hidden}#sav i{display:block;height:100%;width:0;background:var(--hay)}
 #lejatszo button{border-color:#f6c52c;color:#fff;min-height:60px;font-size:18px;flex:1 1 120px}#lejatszo .fo{background:#f6c52c;color:#2b1610;flex-basis:100%;min-height:76px;font-size:23px}
+#lejatszo #szakaszok button{min-height:46px;font-size:16px;flex:0 1 auto;border-color:#8a6650;padding:8px 14px}#lejatszo #szakaszok button[aria-pressed=true]{background:#fff;color:#2b1610;border-color:#fff}#felt{border-top:2px solid #573a2e;padding-top:14px}
 .beal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin-top:18px;align-items:end}.beal input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 .pipa{display:flex;gap:10px;align-items:center;min-height:46px}.pipa input{width:24px;height:24px;flex:none;accent-color:#c4202c}
 @media(max-width:820px){.tanul{grid-template-columns:minmax(0,1fr);gap:20px}.tanul>div:first-child{order:2}}
@@ -191,6 +192,7 @@ aside{display:grid;gap:22px}
   <div><ol id="leckek"></ol></div>
   <div>
    <div id="lejatszo"><div><h3 id="lcim"></h3><p class="kis" id="lcel" style="margin-top:6px"></p></div>
+    <p id="lfigy" class="veszely" hidden></p><div id="szakaszok" class="sor" hidden></div><p id="felt" hidden></p>
     <p class="kis" id="hol"></p><p id="mondat" aria-live="polite"></p><div id="sav"><i></i></div><p class="kis" id="allas"></p>
     <div class="sor"><button class="fo" id="indit">Indítás</button><button id="elozo">Előző</button><button id="ismet">Ismét</button><button id="kovi">Következő</button></div></div>
    <div class="beal"><label for="tempo">Gyakorlási idő<select id="tempo"><option value="0.6">Rövidebb</option><option value="1" selected>Normál</option><option value="1.7">Hosszabb</option></select></label>
@@ -198,7 +200,7 @@ aside{display:grid;gap:22px}
     <label class="pipa" for="auto"><input id="auto" type="checkbox" checked>Magától lépjen tovább</label></div>
    <p class="kis" id="hangallapot" style="margin-top:12px"></p>
    <div class="veszely" style="margin-top:20px"><b>Kezdőként ne maradj egyedül</b><span>Az első alkalmakkor legyen veled tapasztalt lovas. Fülhallgatót ne használj, hallanod kell a lovat. Ha a ló ágaskodik, rúg vagy harap, hagyd abba, és kérj segítséget oktatótól.</span></div>
-   <p class="kis" style="margin-top:14px">A gyakorlatok alapja: <a href="https://horseracingsense.com/horse-training-groundwork/">Horse Racing Sense</a>, <a href="https://www.horseandhound.co.uk/?p=898446">Horse &amp; Hound</a>, <a href="https://equinehelper.com/groundwork-exercises-for-horses/">Equine Helper</a></p>
+   <p class="kis" id="leckeforras" style="margin-top:14px"></p>
   </div>
  </div>
 </section>
