@@ -145,7 +145,7 @@ function hivas() { const v = $('orvos').value.trim(); $('hivas').hidden = !/\d{6
 $('orvos').value = tar.get('orvos', ''); $('orvos').oninput = () => { tar.set('orvos', $('orvos').value); hivas(); }; hivas();
 
 /* 2. Sütemények */
-const valaszt = new Set(); let csakCukor = false;
+const valaszt = new Set(); let csakCukor = false, tobb = false;
 // „méz vagy melasz” jellegű sorok: bármelyik hozzávaló jó, amelyik szerepel benne
 const to = s => { const t = sima(s); return t.length > 3 ? t.replace(/[aeiou]$/, '') : t; };
 const vagy = r => r.h.filter(s => / vagy /.test(s)).map(s => sima(s).replace('melaszos ', ''));
@@ -161,7 +161,8 @@ function cimke(szo) {
 }
 function receptek() {
   nyom($('szurmind'), !csakCukor); $('szurmind').className = csakCukor ? '' : 'fo'; nyom($('szuralacsony'), csakCukor); $('szuralacsony').className = csakCukor ? 'fo' : '';
-  document.querySelectorAll('#hozzavalok button').forEach(b => nyom(b, valaszt.has(b.dataset.c)));
+  document.querySelectorAll('#hozzavalok [data-c]').forEach((b, i) => { nyom(b, valaszt.has(b.dataset.c)); b.hidden = !tobb && i >= 16 && !valaszt.has(b.dataset.c); });
+  $('tobb').textContent = tobb ? 'Kevesebb hozzávaló' : 'Több hozzávaló';
   const szavak = $('keres').value.split(/[\s,;+]+/).filter(x => x.length > 1 && !/^(és|es|meg|vagy|van|egy|kis|friss|itthon)$/i.test(x));
   const tiltva = [...new Set(szavak.flatMap(x => Object.entries(TILTOTT).filter(([k]) => k === 'tea' ? /^tea(t|val)?$/.test(sima(x)) : sima(x).startsWith(k)).map(e => e[1])))];
   const kell = new Set(valaszt), szabad = [];
@@ -183,6 +184,7 @@ function receptek() {
   $('receptek').replaceChildren(...lista.map(({ r }) => h('article', {}, h('h3', {}, r.n), h('span', { class: 'cimke' + (r.cukor === 'magas' ? ' m' : '') }, r.cukor === 'magas' ? 'Cukros, csak ritkán' : 'Nincs hozzáadott cukor'), h('div', { class: 'adat' }, [r.ido, r.suto, r.db].filter(Boolean).map(x => h('span', {}, x))), h('ul', {}, r.h.map(x => h('li', {}, x))), h('ol', {}, r.l.map(x => h('li', {}, x))), (r.megj || r.cukor === 'alacsony') && h('p', { class: 'kis' }, r.megj || 'Hozzáadott cukor nélkül is tartalmaz keményítőt vagy gyümölcscukrot, ezért anyagcsere-beteg lónak nem való.'), h('p', {}, 'Eredeti recept: ', h('a', { href: r.f[1] }, r.f[0])))));
 }
 $('hozzavalok').append(...CIMKEK.map(([c, n]) => h('button', { type: 'button', 'data-c': c, 'aria-pressed': 'false', onclick: () => { valaszt.has(c) ? valaszt.delete(c) : valaszt.add(c); receptek(); } }, c + ' (' + n + ')')));
+$('hozzavalok').append(h('button', { type: 'button', id: 'tobb', style: 'font-weight:600;border-color:var(--btn)', onclick: () => { tobb = !tobb; receptek(); } }));
 $('keres').oninput = receptek;
 $('torol').onclick = () => { valaszt.clear(); $('keres').value = ''; receptek(); };
 $('szurmind').onclick = () => { csakCukor = false; receptek(); }; $('szuralacsony').onclick = () => { csakCukor = true; receptek(); }; receptek();
