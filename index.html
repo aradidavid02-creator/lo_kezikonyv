@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lókönyv</title>
-<meta name="claude:search" content="Magyar nyelvű lovas kézikönyv négy fejezettel: tünetkereső szöveggel és fényképpel, nyolcvan lósütemény recept forráslinkkel és hozzávalós keresővel, edzésterv-készítő, valamint felolvasott, lépésenkénti földi munka kezdőknek. Sárga, fekete és piros, nagy lófejjel a címlapon. Horse care handbook, groundwork trainer.">
+<meta name="claude:search" content="Magyar nyelvű lovas kézikönyv négy fejezettel: tünetkereső szöveggel és fényképpel, nyolcvan lósütemény recept forráslinkkel és hozzávalós keresővel, heti edzésterv-készítő konkrét feladatokkal, valamint felolvasott, lépésenkénti földi munka kezdőknek. Sárga, fekete és piros, nagy lófejjel a címlapon. Horse care handbook, groundwork trainer.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b110d);--ink:light-dark(#24140e,#fbf3ea);--sub:light-dark(#66544a,#cbb9ab);--line:light-dark(#e2d8d0,#4a362c);--hay:#f6c52c;--bay:#2b1610;--red:light-dark(#c4202c,#ff7a78);--soft:light-dark(#fdf3cf,#33221a);--btn:light-dark(#2b1610,#f6c52c);--btnt:light-dark(#fff,#2b1610)}
@@ -53,7 +53,7 @@ nav a[aria-current]{border-color:var(--hay)}
  <ol>
  <li><a href="#betegseg"><b>Mi baja a lovamnak?</b>Írd le a tüneteket vagy küldj fényképet</a></li>
  <li><a href="#sutemeny"><b>Lósütemények</b>Nyolcvan recept, hozzávalók szerint is kereshető</a></li>
- <li><a href="#edzes"><b>Edzésterv</b>A lovad korához és állapotához igazítva</a></li>
+ <li><a href="#edzes"><b>Edzésterv</b>Heti beosztás konkrét feladatokkal, a ló korához igazítva</a></li>
  <li><a href="#foldrol"><b>Szabadidomítás földről</b>Felolvassa a teendőt, te közben csinálod</a></li>
  </ol></div>
  <svg viewBox="0 0 600 640" role="img" aria-label="Pej ló feje piros kötőfékkel" preserveAspectRatio="xMidYMin slice">
@@ -148,21 +148,25 @@ aside{display:grid;gap:22px}
 <style>
 #edzesurlap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
 #edzesurlap fieldset{grid-column:1/-1;border:0;padding:0;margin:0}#edzesurlap legend{font-weight:600;padding:0}
-.hetek{display:grid;gap:8px;margin:14px 0 8px}.het{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;width:100%;border:0;padding:0;min-height:44px;font-weight:600;text-align:left}
-.het[aria-pressed=true]{color:var(--red)}.het i{display:flex;height:40px;font-style:normal;border-radius:6px;overflow:hidden;max-width:100%}
-.het[aria-pressed=true] i{outline:3px solid var(--red);outline-offset:1px}
-.het span{display:grid;place-items:center;font-size:14px;overflow:hidden;white-space:nowrap}.l{background:#f6c52c;color:#2b1610}.u{background:#c4202c;color:#fff}.v{background:#2b1610;color:#fff;box-shadow:inset 0 0 0 1px #8a6650}
-.napok{display:grid;margin:12px 0}.napok div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:12px 0;border-top:2px solid var(--line)}
+.szabaly{background:var(--soft);border-radius:12px;padding:18px 20px;margin-top:26px}.szabaly ul{margin-top:8px}
+.hetsav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:18px 0 6px;align-items:end}.hetsav a{display:grid;grid-template-rows:72px auto auto;text-decoration:none;gap:5px;justify-items:stretch;text-align:center;align-self:start}
+.hetsav i{grid-row:1;align-self:end;border-radius:6px 6px 0 0;height:6px;background:var(--line)}.hetsav .t1{height:28px;background:#f6c52c}.hetsav .t2{height:48px;background:#e07b1f}.hetsav .t3{height:72px;background:#c4202c}
+.hetsav span{font-size:14px;line-height:1.25}@media(max-width:640px){.hetsav span{display:none}}
+.nap{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;border-top:3px solid var(--ink);padding:20px 0 24px;scroll-margin-top:66px}.nap>div{display:grid;gap:12px}.nap h4{margin:0;font-size:18px}.pih{padding:14px 0;border-top:2px solid var(--line);color:var(--sub)}
+.terh{border-radius:6px;padding:0 9px;color:#2b1610;background:#f6c52c}.terh.t2{background:#f0a35c}.terh.t3{background:#c4202c;color:#fff}
+@media(max-width:560px){.nap{grid-template-columns:minmax(0,1fr);gap:6px}}
 </style>
 <section id="edzes" hidden>
- <div class="band fej"><h2>Edzésterv a lovadhoz</h2><p>Add meg, milyen állapotban van a ló, és hathetes tervet kapsz. Koppints egy hétre a napi teendőkért.</p></div>
+ <div class="band fej"><h2>Edzésterv a lovadhoz</h2><p>Add meg a ló adatait, és heti beosztást kapsz konkrét feladatokkal. Csak olyat ajánl, ami a korához és az állapotához illik, és minden napra többféle feladatból választhatsz.</p></div>
  <div class="band">
   <form id="edzesurlap">
-   <label for="allapot">Milyen helyzetben van most?<select id="allapot"><option value="pihent">Hosszabb pihenő után van</option><option value="fitt">Rendszeresen dolgozik</option><option value="tulsuly">Túlsúlyos</option><option value="ideges">Ijedős, feszült</option><option value="serult">Sántít, beteg vagy sérülésből jön</option></select></label>
-   <label for="kor">Kora<select id="kor"><option value="fiatal">4 év alatt</option><option value="felnott" selected>4–15 év</option><option value="idos">15 év felett</option></select></label>
-   <label for="celod">Mi a cél?<select id="celod"><option value="kondi">Jobb kondíció</option><option value="izom">Izom, erősebb hát</option><option value="hajlek">Hajlékonyság</option><option value="bizalom">Bizalom, nyugalom</option></select></label>
-   <label for="napszam">Hány nap egy héten?<select id="napszam"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
-   <fieldset><legend>Mi áll rendelkezésre?</legend><div class="chip" id="eszkoz"><button type="button" data-e="lovagol" aria-pressed="true">Lovagolható</button><button type="button" data-e="terep" aria-pressed="true">Terep</button><button type="button" data-e="rud" aria-pressed="false">Földre tett rudak</button><button type="button" data-e="domb" aria-pressed="false">Emelkedő</button></div></fieldset>
+   <label for="kor">Hány éves a ló?<input id="kor" inputmode="decimal" autocomplete="off" value="8"></label>
+   <label for="allapot">Milyen állapotban van?<select id="allapot"><option value="jol">Egészséges, jó súlyban</option><option value="tulsuly">Túlsúlyos</option><option value="ideges">Ijedős, feszült</option><option value="serult">Sántít, beteg vagy sérülésből jön</option></select></label>
+   <label for="edzettseg">Mennyire edzett most?<select id="edzettseg"><option value="0">Pihent, vagy 4 hete se dolgozik</option><option value="1" selected>1–2 hónapja könnyű munkában van</option><option value="2">Több hónapja rendszeresen edz</option></select></label>
+   <label for="lovas">Te mennyire vagy gyakorlott?<select id="lovas"><option value="kezdo">Kezdő</option><option value="gyak" selected>Gyakorlott</option></select></label>
+   <label for="celod">Mi a cél?<select id="celod"><option value="kondi">Jobb kondíció</option><option value="izom">Izom, erősebb hát</option><option value="hajlek">Hajlékonyság</option><option value="bizalom">Bizalom, nyugalom</option><option value="ugras">Ugrás</option></select></label>
+   <fieldset><legend>Melyik napokon edzetek?</legend><div class="chip" id="napok"><button type="button" data-e="0" aria-pressed="true">Hétfő</button><button type="button" data-e="1" aria-pressed="false">Kedd</button><button type="button" data-e="2" aria-pressed="true">Szerda</button><button type="button" data-e="3" aria-pressed="false">Csütörtök</button><button type="button" data-e="4" aria-pressed="true">Péntek</button><button type="button" data-e="5" aria-pressed="true">Szombat</button><button type="button" data-e="6" aria-pressed="false">Vasárnap</button></div></fieldset>
+   <fieldset><legend>Mi áll rendelkezésre?</legend><div class="chip" id="eszkoz"><button type="button" data-e="lovagol" aria-pressed="true">Lovagolható</button><button type="button" data-e="terep" aria-pressed="true">Terep</button><button type="button" data-e="rud" aria-pressed="true">Rudak</button><button type="button" data-e="akadaly" aria-pressed="false">Ugróakadály</button><button type="button" data-e="domb" aria-pressed="false">Emelkedő</button><button type="button" data-e="futoszar" aria-pressed="false">Futószár</button></div></fieldset>
   </form>
   <div id="terv" aria-live="polite"></div>
   <div id="aiterv" hidden style="margin-top:28px;display:grid;gap:12px"><label for="helyzet">Különleges a helyzet? Írd le, és kapsz rá személyes ötleteket.<textarea id="helyzet" rows="3" placeholder="Például: 17 éves herélt, két hónapja áll, jobbra nehezen hajlik"></textarea></label><div><button class="fo" id="helyzetgomb">Személyes ötletek</button></div><div id="helyzetvalasz" class="o" hidden></div></div>
